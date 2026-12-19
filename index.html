@@ -232,7 +232,7 @@ opacity:0;transform:translateY(var(--spacing));transition:opacity var(--duration
     <button class="btn sec" data-menu="ink" aria-expanded="false" aria-label="Ink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg><span class="t">Ink</span></button>
     <button class="btn sec" data-menu="font" aria-expanded="false" aria-label="Typeface"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg><span class="t">Typeface</span></button>
     <button class="btn sec" data-menu="sound" aria-expanded="false" aria-label="Sound"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><span class="t">Sound</span></button>
-    <button class="btn sec" id="newBtn" aria-label="Blank sheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg><span class="t">Blank sheet</span></button>
+    <button class="btn sec" data-menu="new" aria-expanded="false" aria-label="Blank sheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg><span class="t">Blank sheet</span></button>
     <button class="btn sec" id="viewBtn" aria-label="Show full sheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="t">Full sheet</span></button>
     <button class="btn sec" id="share" aria-label="Share"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg><span class="t">Share</span></button>
     <button class="btn pri" id="pdf" aria-label="Export PDF"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg><span>Export PDF</span></button>
@@ -684,6 +684,9 @@ function openPop(btn){
  if(m==='font'){pop.append(el('p','lbl','Typeface'));const fg=el('div','fgrid');FONTS.forEach(f=>{const a=el('span','aa','Aa');a.style.fontFamily=`"${f.f}",monospace`;
   const r=row(a,f.f,f.d,st.font===f.f,()=>{ui('select');if(st.font!==f.f)setFont(f.f);closePop()},f.f);r.setAttribute('aria-label',f.f);r.title=f.f;fg.append(r)});pop.append(fg)}
  pop.classList.toggle('fonts',m==='font');
+ if(m==='new'){pop.append(el('p','lbl','New'));
+  const a1=el('span','aa');a1.innerHTML=svg('plus');pop.append(row(a1,'Blank sheet','Removes the current text and feeds a new sheet.',false,()=>{closePop();freshDoc()}));
+  pop.append(el('p','help','Nothing is stored. Export a PDF to keep the text.'))}
  if(m==='sound'){pop.append(el('p','lbl','Sound'));const tb=el('div','tabs');tb.setAttribute('role','tablist');
   const upd=()=>tb.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',SOUNDS[j].id===st.sound));
   SOUNDS.forEach(s=>{const b=el('button','',s.n);b.setAttribute('role','tab');b.onclick=()=>{st.sound=s.id;upd();ui('select')};tb.append(b)});upd();pop.append(tb);
@@ -744,7 +747,6 @@ function enter(from){
   setTimeout(()=>{t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length)},from?ENTER*3:0)});
 }
 function goHome(){st.started=false;M3.on=false;document.body.classList.remove('writing','machine');renderStart();scrollTo(0,0)}
-$('#newBtn').addEventListener('click',()=>{ac();ui('press');closePop();freshDoc()});
 $('#viewBtn').addEventListener('click',()=>{ac();ui('toggle');setView(view==='machine'?'sheet':'machine')});
 $('#title').addEventListener('input',e=>{st.title=e.target.value;ui('tick')});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const o=U,og=geo;measureU();if(st.started&&(og!==geo||Math.abs(o-U)>.001))repaginateAll();closePop()},ENTER/2)});
