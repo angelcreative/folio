@@ -159,14 +159,26 @@ background:var(--popover);border:1px solid var(--border);box-shadow:var(--elevat
 .row .t{display:block}
 .row small{display:block;font-size:var(--text-small);line-height:var(--leading-small);color:var(--muted-foreground)}
 .row .ck{margin-left:auto;color:var(--primary-ink)}
+@media(max-width:39.99rem){
+ #pop.fonts .fgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--spacing);padding:var(--spacing) var(--padding)}
+ #pop.fonts .row{display:grid;place-items:center;padding:0;border:0;aspect-ratio:1}
+ #pop.fonts .row>span:not(.aa),#pop.fonts .row .ck{display:none}
+ #pop.fonts .row .aa{width:100%;height:100%;font-size:var(--text-lead);transition:background var(--duration-hover) var(--ease-system),color var(--duration-hover) var(--ease-system)}
+ #pop.fonts .row[aria-current=true] .aa{background:var(--primary);color:var(--primary-foreground)}
+ .fc>span:last-child{display:none}.fc{padding-inline:var(--padding)}
+}
 .row .aa{width:var(--spacing-control);height:var(--spacing-control);border-radius:var(--radius-inner);background:var(--secondary);display:grid;place-items:center;flex:none}
 .row .aa .ic{margin:0}
 .minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--stack);padding:var(--spacing) var(--padding)}
 .mini{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--spacing);font:400 var(--text-small)/var(--leading-small) var(--font-sans);color:var(--muted-foreground);text-align:center}
-.mini i{width:100%;aspect-ratio:680/956;background-size:5.625rem;box-shadow:var(--elevation-sm);border:1px solid var(--border)}
-.mini[aria-pressed=true]{color:var(--foreground)}.mini[aria-pressed=true] i{outline:var(--focus-width) solid var(--selection);outline-offset:var(--focus-offset)}
-.mini .tick{position:absolute;top:var(--spacing);display:none;place-items:center;width:1.5rem;height:1.5rem;border-radius:var(--radius-pill);background:var(--primary);color:var(--primary-foreground)}
-.mini[aria-pressed=true] .tick{display:grid}.mini .tick .ic{width:1rem;height:1rem}
+.mini{padding-top:var(--spacing)}
+.mini i{width:100%;aspect-ratio:680/956;background-size:5.625rem;box-shadow:var(--elevation-sm);transform:rotate(var(--rot,0deg));transition:transform var(--duration-enter) var(--ease-system),box-shadow var(--duration-enter) var(--ease-system)}
+.minis .mini:nth-child(1) i{--rot:-1.2deg}.minis .mini:nth-child(2) i{--rot:.8deg}.minis .mini:nth-child(3) i{--rot:-.6deg}.minis .mini:nth-child(4) i{--rot:1deg}
+.mini:hover i{transform:translateY(-2px) rotate(var(--rot,0deg))}
+.mini[aria-pressed=true]{color:var(--foreground);font-weight:500}
+.mini[aria-pressed=true] i{transform:translateY(calc(var(--spacing)*-1)) scale(1.06);box-shadow:var(--elevation-lg)}
+.mini .tick{display:none!important}
+.mini:focus-visible{outline:none}.mini:focus-visible i{outline:var(--focus-width) solid var(--ring);outline-offset:var(--focus-offset)}
 .tabs{display:flex;gap:var(--gap);padding:0 var(--padding);border-bottom:1px solid var(--border)}
 .tabs button{height:var(--spacing-control);font:500 var(--text-small)/var(--leading-label) var(--font-sans);color:var(--muted-foreground);box-shadow:inset 0 -2px 0 transparent;transition:color var(--duration-hover) var(--ease-system)}
 .tabs button[aria-selected=true]{color:var(--foreground);box-shadow:inset 0 -2px 0 var(--selection)}
@@ -220,7 +232,7 @@ opacity:0;transform:translateY(var(--spacing));transition:opacity var(--duration
     <button class="btn sec" data-menu="ink" aria-expanded="false" aria-label="Ink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg><span class="t">Ink</span></button>
     <button class="btn sec" data-menu="font" aria-expanded="false" aria-label="Typeface"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg><span class="t">Typeface</span></button>
     <button class="btn sec" data-menu="sound" aria-expanded="false" aria-label="Sound"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><span class="t">Sound</span></button>
-    <button class="btn sec" data-menu="new" aria-expanded="false" aria-label="New sheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg><span class="t">New</span></button>
+    <button class="btn sec" id="newBtn" aria-label="Blank sheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg><span class="t">Blank sheet</span></button>
     <button class="btn sec" id="viewBtn" aria-label="Show full sheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="t">Full sheet</span></button>
     <button class="btn sec" id="share" aria-label="Share"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg><span class="t">Share</span></button>
     <button class="btn pri" id="pdf" aria-label="Export PDF"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg><span>Export PDF</span></button>
@@ -590,9 +602,15 @@ function initMachine(){
  const foc=()=>{const t=sheetsOf()[Math.max(0,M3.page)]?.firstChild;t?.focus({preventScroll:true})};cv.addEventListener('pointerdown',foc);cv.addEventListener('click',foc);
  m3Resize();return true;
 }
-function m3Resize(){if(!M3.ready)return;const cv=M3.r.domElement,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
- M3.r.setSize(w,h,false);const a=w/h,hv=a<1?(W0/100+.9)/a:Math.max(10.6/a,5.4),d=hv/2/Math.tan(M3.cam.fov*Math.PI/360);M3.cam.aspect=a;
- const tgt=new M3.T.Vector3(0,M3.yP+.75-(a<1?.5:0),M3.zP);M3.cam.position.set(0,tgt.y+d*.4,tgt.z+d*.92);M3.cam.lookAt(tgt);M3.cam.updateProjectionMatrix()}
+function m3Resize(){if(!M3.ready)return;const cv=M3.r.domElement,vv=window.visualViewport;
+ /* Con el teclado del móvil abierto, el lienzo ocupa solo lo que queda visible */
+ if(vv){const top=cv.getBoundingClientRect().top+scrollY;cv.style.height=Math.max(120,vv.height+vv.offsetTop-top)+'px'}
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;M3.r.setSize(w,h,false);const a=w/h;M3.cam.aspect=a;
+ const narrow=w<600,cr=cv.getBoundingClientRect(),dk=$('#dock').getBoundingClientRect(),dockH=Math.max(0,Math.min(h,cr.bottom-dk.top+8));
+ /* En pantallas estrechas se encuadra por el ancho de la hoja; en grandes, el rodillo entero */
+ let hv=narrow?(W0/100+.7)/a:Math.max(10.6/a,5.4);if(narrow)hv=Math.max(hv,2.4);
+ const d=hv/2/Math.tan(M3.cam.fov*Math.PI/360),fb=(dockH+(h-dockH)*(narrow?.42:.5))/h;
+ const tgt=new M3.T.Vector3(0,M3.yP+(narrow?(.5-fb)*hv*.92:.75),M3.zP);M3.cam.position.set(0,tgt.y+d*.4,tgt.z+d*.92);M3.cam.lookAt(tgt);M3.cam.updateProjectionMatrix()}
 function m3Paper(v){const {pos,NV,P,pg,sBack}=M3,Wp=W0/100,Hp=(2*GE.T+LINES*GE.LH)/100,col=pg.attributes.color.array;
  for(let j=0;j<=NV;j++){const sv=j/NV*Hp-v,[y,z]=P(sv),sh=sv>sBack?.78+.2*Math.min(1,Math.max(0,(y-.55)/2.2))**.8:1;for(let i=0;i<2;i++){const k=(j*2+i)*3;pos[k]=(i-.5)*Wp;pos[k+1]=y;pos[k+2]=z;col[k]=col[k+1]=col[k+2]=sh}}
  pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true;pg.computeVertexNormals();pg.computeBoundingSphere()}
@@ -614,7 +632,7 @@ function m3Sync(){
  const t=ss[k]?.firstChild,c=t&&document.activeElement===t?t.selectionStart:(pages[k]||'').length,ls=M3.lines||[{s:0,e:0}];
  let L=0;for(let i=0;i<ls.length;i++)if(ls[i].s<=c)L=i;
  mc.font=`${GE.FS}px "${st.font}"`;const x=mc.measureText((pages[k]||'').slice(ls[L].s,c)).width;
- M3.tv=(GE.T+L*GE.LH+GE.LH/2)/100;M3.tx=-((GE.M+x)/100-W0/200);
+ M3.tv=(GE.T+L*GE.LH+GE.LH/2)/100;const cx=(GE.M+x)/100-W0/200,nar=M3.r.domElement.clientWidth<600;M3.tx=nar?0:-cx;M3.tcx=nar?cx:0;
  M3.caret.material.color.set(inkC()).convertSRGBToLinear();M3.typed=performance.now();
 }
 function m3Strike(p){if(!M3.on)return;M3.strikeT=performance.now();M3.strikeX=((p?.c??6)-6)*.22}
@@ -622,7 +640,7 @@ function m3Frame(now){
  if(!M3.on)return;requestAnimationFrame(m3Frame);
  const fdt=Math.min(.25,(now-(M3.lt||now))/1000);M3.lt=now;M3.v+=(M3.tv-M3.v)*(1-Math.exp(-fdt*9.5));M3.x+=(M3.tx-M3.x)*(1-Math.exp(-fdt*14));
  if(M3.lastV===null||Math.abs(M3.v-M3.lastV)>1e-4){m3Paper(M3.v);M3.lastV=M3.v}
- M3.carriage.position.x=M3.x;M3.roll.rotation.x=-M3.v/M3.RR;
+ M3.cx=(M3.cx??0)+((M3.tcx||0)-(M3.cx??0))*(1-Math.exp(-fdt*20));M3.caret.position.x=M3.cx+.017;M3.carriage.position.x=M3.x;M3.roll.rotation.x=-M3.v/M3.RR;
  const dt=now-M3.strikeT,D=HOVER*.8;let ph=0;if(M3.strikeT>0&&dt<D)ph=dt<D*.4?dt/(D*.4):1-(dt-D*.4)/(D*.6);
 M3.carriage.position.z=-ph*.012;
  M3.caret.visible=(now-M3.typed<700)||Math.floor(now/530)%2===0;
@@ -638,7 +656,7 @@ function setView(v,feed){
  if(v==='machine'){M3.on=true;M3.key='';M3.lastV=null;if(feed){M3.v=-3;play('feed')}m3Resize();m3Sync();M3.v=feed?-3:M3.tv;M3.x=M3.tx;requestAnimationFrame(m3Frame);t?.focus({preventScroll:true})}
  else{M3.on=false;if(t){t.focus({preventScroll:true});const r=t.getBoundingClientRect();scrollTo({top:scrollY+r.top-120});follow(t)}}
 }
-addEventListener('resize',()=>{if(M3.on)m3Resize()});
+addEventListener('resize',()=>{if(M3.on)m3Resize()});window.visualViewport?.addEventListener('resize',()=>{if(M3.on)m3Resize()});
 document.addEventListener('selectionchange',m3Sched);
 sheetsEl.addEventListener('focusin',e=>{if(e.target.classList.contains('tx'))lastTx=e.target;m3Sched()});
 
@@ -663,18 +681,16 @@ function openPop(btn){
  if(m==='ink'){pop.append(el('p','lbl','Ink'));INKS.forEach(i=>{const a=el('span','inkdot');a.style.setProperty('--ink-c',i.c);
   pop.append(row(a,i.n,i.d,st.ink===i.id,()=>{if(st.ink!==i.id)setInk(i.id);closePop()}))});
   pop.append(el('p','help','The new ink applies to what is typed next. Earlier text keeps its ink, as on a bichrome ribbon.'))}
- if(m==='font'){pop.append(el('p','lbl','Typeface'));FONTS.forEach(f=>{const a=el('span','aa','Aa');a.style.fontFamily=`"${f.f}",monospace`;
-  pop.append(row(a,f.f,f.d,st.font===f.f,()=>{ui('select');if(st.font!==f.f)setFont(f.f);closePop()},f.f))})}
+ if(m==='font'){pop.append(el('p','lbl','Typeface'));const fg=el('div','fgrid');FONTS.forEach(f=>{const a=el('span','aa','Aa');a.style.fontFamily=`"${f.f}",monospace`;
+  const r=row(a,f.f,f.d,st.font===f.f,()=>{ui('select');if(st.font!==f.f)setFont(f.f);closePop()},f.f);r.setAttribute('aria-label',f.f);r.title=f.f;fg.append(r)});pop.append(fg)}
+ pop.classList.toggle('fonts',m==='font');
  if(m==='sound'){pop.append(el('p','lbl','Sound'));const tb=el('div','tabs');tb.setAttribute('role','tablist');
   const upd=()=>tb.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',SOUNDS[j].id===st.sound));
   SOUNDS.forEach(s=>{const b=el('button','',s.n);b.setAttribute('role','tab');b.onclick=()=>{st.sound=s.id;upd();ui('select')};tb.append(b)});upd();pop.append(tb);
   const v=el('label','vol');v.append(el('span','lbl','Volume'));const r=el('input');r.type='range';r.id='vol';r.min=0;r.max=1;r.step=.01;r.value=st.vol;
   const sv=()=>r.style.setProperty('--v',r.value*100+'%');sv();r.oninput=()=>{st.vol=+r.value;sv();if(S.m)S.m.gain.value=st.vol;ui('tick')};r.onchange=()=>ui('select');v.append(r);pop.append(v);
   pop.append(el('p','help',`Typewriter: each key sounds according to its row and column, with a bell near the end of the line and a carriage return on Enter. Notes: a pentatonic scale by physical key position, identical on any layout. ${KB.layout?'Detected keyboard: '+KB.layout+(KB.lang?', '+KB.lang:'')+'.':'The keyboard is detected after a few letters are typed.'}`))}
- if(m==='new'){pop.append(el('p','lbl','New'));
-  const a1=el('span','aa');a1.innerHTML=svg('plus');pop.append(row(a1,'Blank sheet','Removes the current text and feeds a new sheet.',false,()=>{closePop();freshDoc()}));
-  const a2=el('span','aa');a2.innerHTML=svg('left');pop.append(row(a2,'Return to desk','Choose another paper and typeface.',false,()=>{closePop();goHome()}));
-  pop.append(el('p','help','Nothing is stored. Export a PDF to keep the text.'))}
+
  pop.hidden=false;const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight,gap=16;
  pop.style.left=Math.max(gap,Math.min(r.left+r.width/2-w/2,innerWidth-w-gap))+'px';pop.style.top=Math.max(gap,r.top-h-gap/2)+'px';
  pop.style.animation='none';void pop.offsetWidth;pop.style.animation='';
@@ -728,6 +744,7 @@ function enter(from){
   setTimeout(()=>{t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length)},from?ENTER*3:0)});
 }
 function goHome(){st.started=false;M3.on=false;document.body.classList.remove('writing','machine');renderStart();scrollTo(0,0)}
+$('#newBtn').addEventListener('click',()=>{ac();ui('press');closePop();freshDoc()});
 $('#viewBtn').addEventListener('click',()=>{ac();ui('toggle');setView(view==='machine'?'sheet':'machine')});
 $('#title').addEventListener('input',e=>{st.title=e.target.value;ui('tick')});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const o=U,og=geo;measureU();if(st.started&&(og!==geo||Math.abs(o-U)>.001))repaginateAll();closePop()},ENTER/2)});
