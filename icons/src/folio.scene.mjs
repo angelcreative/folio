@@ -1,6 +1,6 @@
 // Folio app icon: a typewriter platen with a sheet feeding from behind and rising in front,
 // the F typed in Courier Prime and the red caret after it. Rendered with golden-era-icon-studio:
-//   node render3d.js folio.scene.mjs folio-3d-1024.png
+//   node render3d.js folio.scene.mjs ../folio-ios-1024.png --exposure .74
 function ribbon(THREE, profile, width) {
   const pos = [], uv = [], idx = [], n = profile.length, len = [0];
   for (let i = 1; i < n; i++) len.push(len[i - 1] + Math.hypot(profile[i][0] - profile[i - 1][0], profile[i][1] - profile[i - 1][1]));
