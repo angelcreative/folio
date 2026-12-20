@@ -167,15 +167,17 @@ body.machine #deck{height:var(--deck-h);background:var(--background);transition:
 body.machine.opts #deck{height:var(--deck-h-o)}
 body.machine #kbd{display:block}
 /* Móvil: tira de tipos. La última tecla, grande y entintada; las anteriores se apagan detrás */
-#tstrip{display:none;align-items:center;justify-content:center;gap:.55rem;height:6.4rem;width:100%;flex:none;pointer-events:none}
-.tk{--d:2.7rem;width:var(--d);height:var(--d);border-radius:50%;flex:none;display:grid;place-items:center;background:var(--kf);box-shadow:var(--kr),0 4px 0 rgba(0,0,0,.18),0 8px 14px rgba(40,30,20,.18);
- color:var(--kt);font:700 calc(var(--d)*.42)/1 var(--kfont,monospace);transition:width var(--duration-enter) var(--ease-system),height var(--duration-enter) var(--ease-system),opacity var(--duration-enter) var(--ease-system),filter var(--duration-enter) var(--ease-system)}
-.tk.now{--d:4.4rem;color:#FFF4EE;background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--ink-now,#222) 62%,#fff),var(--ink-now,#222) 55%,color-mix(in srgb,var(--ink-now,#222) 65%,#000));
- box-shadow:var(--kr),0 5px 0 rgba(0,0,0,.22),0 0 22px color-mix(in srgb,var(--ink-now,#222) 45%,transparent)}
+#tstrip{display:none;align-items:flex-end;justify-content:center;gap:10px;height:6.4rem;width:100%;flex:none;padding-bottom:14px;box-sizing:border-box;perspective:500px;pointer-events:none}
+.tk{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 36% 30%,#57524f,#262321 55%,#141312);box-shadow:0 0 0 2px #dcd7cd,0 0 0 3px #8c8573,0 5px 0 #1b1918;
+ color:#F3EFE6;font:700 18px/1 var(--kfont,monospace);transition:opacity var(--duration-enter) var(--ease-system)}
+.tk.now{width:58px;height:58px;font-size:26px;color:#FFF4EE;transform:rotateX(24deg) translateY(4px);
+ background:radial-gradient(circle at 40% 35%,var(--ink-now,#1c1a19),#1a1110 120%);
+ box-shadow:0 0 0 3px #dcd7cd,0 0 0 5px #8c8573,0 2px 0 #0d0c0b,0 0 24px color-mix(in srgb,var(--ink-now,#1c1a19) 60%,transparent)}
 .tk.in{animation:tkIn var(--duration-enter) var(--ease-system)}
-@keyframes tkIn{0%{transform:translateY(-14px) scale(.9);opacity:0}60%{transform:translateY(3px)}100%{transform:none;opacity:1}}
+@keyframes tkIn{0%{transform:rotateX(24deg) translateY(-12px) scale(.9);opacity:0}60%{transform:rotateX(24deg) translateY(7px)}100%{transform:rotateX(24deg) translateY(4px)}}
 .tk.hit{animation:tkHit 140ms var(--ease-system)}
-@keyframes tkHit{50%{transform:translateY(4px) scale(.96)}}
+@keyframes tkHit{50%{transform:rotateX(24deg) translateY(8px) scale(.96)}}
 @media(prefers-reduced-motion:reduce){.tk.in,.tk.hit{animation:none}}
 #plate{display:flex;align-items:center;gap:1rem;padding:.7rem .8rem .7rem 1.1rem;border-radius:28px;max-width:100%;flex:none;
 background:linear-gradient(180deg,#34302e 0%,#1d1b1a 30%,#141312 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.14),0 18px 34px rgba(30,24,20,.25);color:#E9E3D8;
@@ -840,7 +842,7 @@ const TS={chars:[]};
 function stripPaint(fresh){const el=$('#tstrip');if(!el)return;const v=KEYSETS[st.keys]||KEYSETS.ivory,n=TS.chars.length;
  el.style.setProperty('--kf',v.css[0]);el.style.setProperty('--kr',v.css[1]);el.style.setProperty('--kt',v.t);el.style.setProperty('--kfont',`"${st.font}",monospace`);
  el.replaceChildren(...TS.chars.map((c,i)=>{const k=document.createElement('span'),age=n-1-i;k.className='tk'+(age===0?' now'+(fresh==='in'?' in':fresh==='hit'?' hit':''):'');k.textContent=c;
-  if(age>0){k.style.opacity=String(Math.max(.28,1-age*.14));k.style.filter=`grayscale(${Math.min(1,age*.22)}) brightness(${1+age*.05})`}return k}))}
+  if(age>0)k.style.opacity=String([.85,.7,.5,.35,.2][age-1]??.2);return k}))}
 function stripPress(ch){const c=(ch||'').toUpperCase();if(!c.trim()||c.length>1)return;const same=TS.chars[TS.chars.length-1]===c&&TS.t&&performance.now()-TS.t<260;
  TS.t=performance.now();if(!same){TS.chars.push(c);if(TS.chars.length>6)TS.chars.shift()}stripPaint(same?'hit':'in')}
 function kbShow(){if(COMPACT.matches){KB3.on=false;stripPaint();return}if(!initKbd()){KB3.on=false;return}KB3.on=true;requestAnimationFrame(()=>{kbFit();kbKick()})}
