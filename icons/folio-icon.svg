@@ -2,7 +2,7 @@
 <defs>
  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF8F1"/><stop offset="1" stop-color="#E4DAC6"/></linearGradient>
  <radialGradient id="bgl" cx=".28" cy=".16" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
- <linearGradient id="sheet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFEFA"/><stop offset=".78" stop-color="#F6F1E4"/><stop offset=".84" stop-color="#EEE7D7"/><stop offset=".92" stop-color="#D0C6AF"/><stop offset="1" stop-color="#8E8571"/></linearGradient>
+ <linearGradient id="sheet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFEFA"/><stop offset=".62" stop-color="#F6F1E4"/><stop offset=".74" stop-color="#EEE7D7"/><stop offset=".9" stop-color="#D0C6AF"/><stop offset="1" stop-color="#8E8571"/></linearGradient>
  <linearGradient id="sheetSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a6a50" stop-opacity=".07"/><stop offset=".06" stop-color="#7a6a50" stop-opacity="0"/><stop offset=".94" stop-color="#7a6a50" stop-opacity="0"/><stop offset="1" stop-color="#7a6a50" stop-opacity=".1"/></linearGradient>
  <!-- papel envolviendo el rodillo: claro arriba (mira a la luz), oscuro abajo -->
  <linearGradient id="wrap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4DCCB"/><stop offset=".1" stop-color="#FFFEF8"/><stop offset=".3" stop-color="#F8F3E7"/><stop offset=".62" stop-color="#E2D9C6"/><stop offset=".88" stop-color="#C2B8A2"/><stop offset="1" stop-color="#A69C86"/></linearGradient>
@@ -19,17 +19,23 @@
 <g id="background"><rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#bgl)"/></g>
 <g id="shadow"><ellipse cx="530" cy="778" rx="400" ry="44" fill="#4a3f30" opacity=".34" filter="url(#soft)"/></g>
 
+<g id="backsheet">
+ <linearGradient id="back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE8DA"/><stop offset=".7" stop-color="#DCD3C0"/><stop offset="1" stop-color="#BDB39D"/></linearGradient>
+ <path d="M316 200 Q316 192 324 192 H700 Q708 192 708 200 L724 600 H300 Z" fill="url(#back)"/>
+ <path d="M316 200 Q316 192 324 192 H700 Q708 192 708 200 L724 600 H300 Z" fill="url(#sheetSide)"/>
+ <rect x="304" y="318" width="416" height="40" fill="#3d3226" opacity=".22" filter="url(#soft2)"/>
+</g>
 <g id="roller">
  <rect x="214" y="560" width="596" height="196" rx="14" fill="url(#rub)"/>
  <rect x="226" y="578" width="572" height="18" rx="9" fill="#fff" opacity=".15" filter="url(#blur3)"/>
  </g>
 <g id="sheet">
- <rect x="300" y="160" width="424" height="560" rx="8" fill="#3d3226" opacity=".26" filter="url(#soft2)" transform="translate(8,10)"/>
- <path d="M300 168 Q300 160 308 160 H716 Q724 160 724 168 V754 H300 Z" fill="url(#sheet)"/>
- <path d="M300 168 Q300 160 308 160 H716 Q724 160 724 168 V754 H300 Z" fill="url(#sheetSide)"/>
+ <rect x="300" y="340" width="424" height="380" rx="8" fill="#3d3226" opacity=".24" filter="url(#soft2)" transform="translate(8,10)"/>
+ <path d="M300 348 Q300 340 308 340 H716 Q724 340 724 348 V754 H300 Z" fill="url(#sheet)"/>
+ <path d="M300 348 Q300 340 308 340 H716 Q724 340 724 348 V754 H300 Z" fill="url(#sheetSide)"/>
  <!-- F mecanografiada, con remates -->
- <g id="F" opacity=".94"><path fill="#2B2725" transform="translate(397.7,489.3) scale(0.205,-0.205)" d="M1120 1122V820Q1120 786 1091.0 771.5Q1062 757 998 757Q936 757 913.0 771.0Q890 785 890 820V972H500V667H804Q839 667 853.0 644.0Q867 621 867 559Q867 497 853.0 474.5Q839 452 804 452H500V205H717Q741 205 754.0 196.5Q767 188 773.5 166.0Q780 144 780 102Q780 60 773.5 38.0Q767 16 754.0 8.0Q741 0 717 0H123Q99 0 86.0 8.0Q73 16 66.5 38.0Q60 60 60 102Q60 144 66.5 166.0Q73 188 86.0 196.5Q99 205 123 205H250V982H123Q99 982 86.0 990.0Q73 998 66.5 1020.0Q60 1042 60 1084Q60 1126 66.5 1148.0Q73 1170 86.0 1178.5Q99 1187 123 1187H1055Q1090 1187 1105.0 1172.0Q1120 1157 1120 1122Z"/></g>
- <rect x="652" y="436" width="12" height="54" rx="2" fill="#A8261D"/>
+ <g id="F" opacity=".94"><path fill="#2B2725" transform="translate(397.7,639.3) scale(0.205,-0.205)" d="M1120 1122V820Q1120 786 1091.0 771.5Q1062 757 998 757Q936 757 913.0 771.0Q890 785 890 820V972H500V667H804Q839 667 853.0 644.0Q867 621 867 559Q867 497 853.0 474.5Q839 452 804 452H500V205H717Q741 205 754.0 196.5Q767 188 773.5 166.0Q780 144 780 102Q780 60 773.5 38.0Q767 16 754.0 8.0Q741 0 717 0H123Q99 0 86.0 8.0Q73 16 66.5 38.0Q60 60 60 102Q60 144 66.5 166.0Q73 188 86.0 196.5Q99 205 123 205H250V982H123Q99 982 86.0 990.0Q73 998 66.5 1020.0Q60 1042 60 1084Q60 1126 66.5 1148.0Q73 1170 86.0 1178.5Q99 1187 123 1187H1055Q1090 1187 1105.0 1172.0Q1120 1157 1120 1122Z"/></g>
+ <rect x="652" y="586" width="12" height="54" rx="2" fill="#A8261D"/>
 </g>
 <rect x="288" y="560" width="14" height="196" fill="#000" opacity=".35" filter="url(#blur3)"/><rect x="722" y="560" width="16" height="196" fill="#000" opacity=".4" filter="url(#blur3)"/>
 <g id="hardware">
