@@ -46,7 +46,7 @@ export default async function (st, THREE) {
     // (canvas rows run against uv.v, so the start of the sheet — its back top — is the canvas bottom)
     // the part still to be typed, behind the roller: one even, slightly deeper paper tone so it
     // separates from the ground — no dark band where it meets the front sheet
-    const row = v => h * (1 - v); x.fillStyle = 'rgba(150,120,80,.16)'; x.fillRect(0, row(3.6 / len), w, h - row(3.6 / len));
+    const row = v => h * (1 - v); x.fillStyle = 'rgba(96,70,40,.62)'; x.fillRect(0, row(3.6 / len), w, h - row(3.6 / len));
     const base = h * (1 - uvAt(Y + .02)), cap = 2.05 * ppu, s = cap / 1187, gw = F.width * s, g = new Path2D(F.d);
     const left = w / 2 - gw / 2 - .18 * ppu;
     x.save(); x.translate(left, base - 1600 * s); x.scale(s, s);
