@@ -166,6 +166,17 @@ padding:0 var(--page-margin) calc(var(--spacing) + env(safe-area-inset-bottom,0p
 body.machine #deck{height:var(--deck-h);background:var(--background);transition:height var(--duration-enter) var(--ease-system)}
 body.machine.opts #deck{height:var(--deck-h-o)}
 body.machine #kbd{display:block}
+/* Móvil: tira de tipos. La última tecla, grande y entintada; las anteriores se apagan detrás */
+#tstrip{display:none;align-items:center;justify-content:center;gap:.55rem;height:6.4rem;width:100%;flex:none;pointer-events:none}
+.tk{--d:2.7rem;width:var(--d);height:var(--d);border-radius:50%;flex:none;display:grid;place-items:center;background:var(--kf);box-shadow:var(--kr),0 4px 0 rgba(0,0,0,.18),0 8px 14px rgba(40,30,20,.18);
+ color:var(--kt);font:700 calc(var(--d)*.42)/1 var(--kfont,monospace);transition:width var(--duration-enter) var(--ease-system),height var(--duration-enter) var(--ease-system),opacity var(--duration-enter) var(--ease-system),filter var(--duration-enter) var(--ease-system)}
+.tk.now{--d:4.4rem;color:#FFF4EE;background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--ink-now,#222) 62%,#fff),var(--ink-now,#222) 55%,color-mix(in srgb,var(--ink-now,#222) 65%,#000));
+ box-shadow:var(--kr),0 5px 0 rgba(0,0,0,.22),0 0 22px color-mix(in srgb,var(--ink-now,#222) 45%,transparent)}
+.tk.in{animation:tkIn var(--duration-enter) var(--ease-system)}
+@keyframes tkIn{0%{transform:translateY(-14px) scale(.9);opacity:0}60%{transform:translateY(3px)}100%{transform:none;opacity:1}}
+.tk.hit{animation:tkHit 140ms var(--ease-system)}
+@keyframes tkHit{50%{transform:translateY(4px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.tk.in,.tk.hit{animation:none}}
 #plate{display:flex;align-items:center;gap:1rem;padding:.7rem .8rem .7rem 1.1rem;border-radius:28px;max-width:100%;flex:none;
 background:linear-gradient(180deg,#34302e 0%,#1d1b1a 30%,#141312 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.14),0 18px 34px rgba(30,24,20,.25);color:#E9E3D8;
 animation:up var(--duration-enter) var(--ease-system) both}
@@ -212,7 +223,7 @@ body.opts #opts{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content
  #deck{padding:0 .5rem calc(.5rem + env(safe-area-inset-bottom,0px));transition:transform var(--duration-hover) var(--ease-system)}
  #plate{width:100%;justify-content:space-between;gap:.1rem;padding:.4rem .4rem;border-radius:22px}
  .pc{padding:.3rem}.mcap{width:26px;height:26px;font-size:11px}
- body.machine #kbd{flex:none;height:clamp(7.5rem,38vw,11rem)}
+ body.machine #kbd{display:none}body.machine #tstrip{display:flex}
  .spool,.slug,.dial,.knob{width:28px;height:28px}.slug{font-size:16px}
  .ck{width:36px;height:36px;border-radius:50%}
  body.opts #opts{position:fixed;inset:0;z-index:var(--z-modal);width:auto;border-radius:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:1.6rem;overflow:auto;
@@ -304,6 +315,7 @@ opacity:0;transform:translateY(var(--spacing));transition:opacity var(--duration
   <canvas id="machine" aria-label="Typewriter with the sheet on the platen"></canvas>
   <section id="deck" aria-label="Typewriter">
     <canvas id="kbd" aria-hidden="true"></canvas>
+    <div id="tstrip" aria-hidden="true"></div>
     <div id="plate" role="toolbar" aria-label="Typewriter controls">
       <button class="pc" data-opt="ink" aria-label="Ribbon"><span class="spool"></span><span><b>Ribbon</b><i id="vInk"></i></span></button>
       <button class="pc" data-opt="font" aria-label="Type"><span class="slug">Aa</span><span><b>Type</b><i id="vFont"></i></span></button>
@@ -811,7 +823,7 @@ function kbPaint(k,lit){const v=KEYSETS[st.keys]||KEYSETS.ivory,ic=inkC(),lc=c=>
  g.fillStyle=gr;g.fillRect(0,0,s,s);g.fillStyle=lit?'#FFF4EE':v.t;g.font=`${Math.round(s*.44)}px "${st.font}",monospace`;g.textAlign='center';g.textBaseline='middle';
  g.fillText(k.lab,s/2,s/2+s*.03);k.tex.needsUpdate=true}
 function kbPaintAll(){if(!KB3.ready)return;KB3.keys.forEach(k=>kbPaint(k,k.t0>0));kbKick()}
-function kbPress(code,ch){if(!KB3.on)return;const k=KB3.byCode[code]||KB3.byLab[(ch||'').toUpperCase()];if(!k)return;k.t0=performance.now();kbPaint(k,true);kbKick()}
+function kbPress(code,ch){if(COMPACT.matches){stripPress(ch);return}if(!KB3.on)return;const k=KB3.byCode[code]||KB3.byLab[(ch||'').toUpperCase()];if(!k)return;k.t0=performance.now();kbPaint(k,true);kbKick()}
 function kbKick(){if(KB3.ready&&KB3.on&&!KB3.raf)KB3.raf=requestAnimationFrame(kbFrame)}
 function kbFrame(now){KB3.raf=0;if(!KB3.on)return;const dt=Math.min(.1,(now-(KB3.lt||now))/1000);KB3.lt=now;let busy=false;
  const o0=KB3.o;KB3.o+=(KB3.oT-KB3.o)*(1-Math.exp(-dt*6));if(Math.abs(KB3.oT-KB3.o)<.003)KB3.o=KB3.oT;else busy=true;if(o0!==KB3.o)kbFit();
@@ -823,9 +835,17 @@ function kbFrame(now){KB3.raf=0;if(!KB3.on)return;const dt=Math.min(.1,(now-(KB3
   k.face.depthWrite=k.side.depthWrite=op>.95}
  KB3.bodyM.opacity=KB3.trimM.opacity=e3;KB3.body.visible=KB3.trim.visible=e3>.01;KB3.body.position.y=-1.12-(1-e3)*1.4;KB3.trim.position.y=-.74-(1-e3)*1.4;
  KB3.r.render(KB3.sc,KB3.cam);if(busy)kbKick()}
-function kbShow(){if(!initKbd()){KB3.on=false;return}KB3.on=true;requestAnimationFrame(()=>{kbFit();kbKick()})}
+/* Tira de tipos (móvil): guarda las últimas 6 letras, la más reciente encendida en la tinta */
+const TS={chars:[]};
+function stripPaint(fresh){const el=$('#tstrip');if(!el)return;const v=KEYSETS[st.keys]||KEYSETS.ivory,n=TS.chars.length;
+ el.style.setProperty('--kf',v.css[0]);el.style.setProperty('--kr',v.css[1]);el.style.setProperty('--kt',v.t);el.style.setProperty('--kfont',`"${st.font}",monospace`);
+ el.replaceChildren(...TS.chars.map((c,i)=>{const k=document.createElement('span'),age=n-1-i;k.className='tk'+(age===0?' now'+(fresh==='in'?' in':fresh==='hit'?' hit':''):'');k.textContent=c;
+  if(age>0){k.style.opacity=String(Math.max(.28,1-age*.14));k.style.filter=`grayscale(${Math.min(1,age*.22)}) brightness(${1+age*.05})`}return k}))}
+function stripPress(ch){const c=(ch||'').toUpperCase();if(!c.trim()||c.length>1)return;const same=TS.chars[TS.chars.length-1]===c&&TS.t&&performance.now()-TS.t<260;
+ TS.t=performance.now();if(!same){TS.chars.push(c);if(TS.chars.length>6)TS.chars.shift()}stripPaint(same?'hit':'in')}
+function kbShow(){if(COMPACT.matches){KB3.on=false;stripPaint();return}if(!initKbd()){KB3.on=false;return}KB3.on=true;requestAnimationFrame(()=>{kbFit();kbKick()})}
 function kbHide(){KB3.on=false}
-function setKeys(id){st.keys=id;kbPaintAll();updatePlate()}
+function setKeys(id){st.keys=id;kbPaintAll();stripPaint();updatePlate()}
 
 /* ——— Placa de esmalte y opciones ——— */
 function placeDeck(){const d=$('#deck'),vv=window.visualViewport;if(!COMPACT.matches||!vv){d.style.transform='';return}
@@ -928,7 +948,7 @@ function setPaper(id){M3.dirty=1;m3Sched();
  sheetsOf().forEach((s,i)=>s.animate([{transform:'scale(.975)',opacity:.6},{transform:'none',opacity:1}],{duration:ENTER*3,delay:HOVER+i*HOVER/2,easing:EASE,fill:'backwards'}));
 }
 function setFont(f){st.font=f;const ts=sheetsOf().map(s=>s.firstChild);ts.forEach(t=>t.classList.add('fade'));
- document.fonts.load(`16px "${f}"`).catch(()=>{}).finally(()=>setTimeout(()=>{root.style.setProperty('--font',`"${f}"`);requestAnimationFrame(()=>{repaginateAll();sheetsOf().forEach(s=>s.firstChild.classList.remove('fade'));caretPos();M3.dirty=1;m3Sched();kbPaintAll();updatePlate()})},ENTER))}
+ document.fonts.load(`16px "${f}"`).catch(()=>{}).finally(()=>setTimeout(()=>{root.style.setProperty('--font',`"${f}"`);requestAnimationFrame(()=>{repaginateAll();sheetsOf().forEach(s=>s.firstChild.classList.remove('fade'));caretPos();M3.dirty=1;m3Sched();kbPaintAll();stripPaint();updatePlate()})},ENTER))}
 function freshDoc(){
  const gs=RM.matches?[]:ghosts();play('pull');
  fly(gs,[{transform:'none'},{transform:'translateY(18px)',offset:.15},{transform:'translateY(-130vh) rotate(2deg)'}],{d:ENTER*3.5});
