@@ -220,6 +220,7 @@ body.opts #opts{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content
 .og .mode[aria-pressed=true]{background:rgba(255,255,255,.18);transform:none}
 .og .knob{width:46px;height:46px;cursor:ns-resize;margin-left:.4rem;touch-action:none}
 .vdial{position:relative;width:74px;height:74px;display:grid;place-items:center;margin-left:.2rem;flex:none}.vdial .knob{margin:0;background:radial-gradient(circle at 35% 28%,#fff,#d9d4ca 38%,#9e988d 72%,#6d6861);box-shadow:0 0 0 1.5px #2a2725,0 0 0 3px #8f897e,0 3px 6px rgba(0,0,0,.55),inset 0 -2px 3px rgba(0,0,0,.25);transition:transform 120ms cubic-bezier(.3,1.6,.5,1)}.vdial .knob::before{content:'';position:absolute;inset:3px;border-radius:50%;background:repeating-conic-gradient(rgba(0,0,0,.14) 0 4deg,transparent 4deg 10deg);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%)}.vdial .knob::after{top:5px;width:3px;height:32%;margin-left:-1.5px;background:#1c1a19;box-shadow:0 1px 0 rgba(255,255,255,.5)}.vdial i{position:absolute;left:50%;top:50%;width:calc(4px*var(--s));height:calc(9px*var(--s));margin:calc(-4.5px*var(--s)) 0 0 calc(-2px*var(--s));border-radius:2px;background:#5a554e;transform:rotate(var(--a)) translateY(-33px);transition:background 140ms}.vdial i.on{background:#E9E3D8;box-shadow:0 0 4px rgba(233,227,216,.35)}
+.vdial.sm{width:52px;height:52px;margin:-6px 0 -6px -4px}.vdial.sm .knob{width:32px;height:32px}.vdial.sm i{transform:rotate(var(--a)) translateY(-23px) scale(.72)}
 #done{margin-left:.5rem;align-self:center}
 @media(max-width:69.99rem){.pc i{display:none}}
 @media(max-width:54rem){.pc b,.ck .t,.psep{display:none}.ck{width:40px;padding:0}#plate{gap:.5rem}}
@@ -228,7 +229,7 @@ body.opts #opts{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content
  #plate{width:100%;justify-content:space-between;gap:.1rem;padding:.4rem .4rem;border-radius:22px}
  .pc{padding:.3rem}.mcap{width:26px;height:26px;font-size:11px}
  body.machine #kbd{display:none}body.machine #tstrip{display:flex}
- .spool,.slug,.dial,.knob{width:28px;height:28px}.slug{font-size:16px}
+ .spool,.slug,.dial,.knob{width:28px;height:28px}.slug{font-size:16px}.pc .vdial i{display:block;max-width:none;overflow:visible}.vdial.sm{width:44px;height:44px;margin:-8px}.vdial.sm .knob{width:28px;height:28px}.vdial.sm i{transform:rotate(var(--a)) translateY(-19px) scale(.6)}
  .ck{width:36px;height:36px;border-radius:50%}
  body.opts #opts{position:fixed;inset:0;z-index:var(--z-modal);width:auto;border-radius:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:1.6rem;overflow:auto;
   padding:calc(1rem + env(safe-area-inset-top,0px)) 1.25rem calc(2rem + env(safe-area-inset-bottom,0px))}
@@ -325,7 +326,7 @@ opacity:0;transform:translateY(var(--spacing));transition:opacity var(--duration
       <button class="pc" data-opt="font" aria-label="Type"><span class="slug">Aa</span><span><b>Type</b><i id="vFont"></i></span></button>
       <button class="pc" data-opt="paper" aria-label="Paper"><span class="dial"></span><span><b>Paper</b><i id="vPaper"></i></span></button>
       <button class="pc" data-opt="keys" aria-label="Keys"><span class="mcap">A</span><span><b>Keys</b><i id="vKeys"></i></span></button>
-      <button class="pc" data-opt="sound" aria-label="Sound"><span class="knob"></span><span><b>Sound</b><i id="vSound"></i></span></button>
+      <button class="pc" data-opt="sound" aria-label="Sound"><span class="vdial sm"><span class="knob"></span></span><span><b>Sound</b><i id="vSound"></i></span></button>
       <span class="psep" aria-hidden="true"></span>
       <button class="ck" data-menu="new" aria-expanded="false" aria-label="Blank sheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg><span class="t">Blank sheet</span></button>
       <button class="ck" id="viewBtn" aria-label="Show full sheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="t">Full sheet</span></button>
@@ -366,6 +367,7 @@ let LINES,W0,TW,FS,geo='',GE;
 const SAMPLE='It was a rainy afternoon and the ink smelled new. I wrote without hurry, one letter after another.';
 
 /* ——— Estado (en memoria; nada se guarda) ——— */
+const VSTEPS=8;/* el mando de volumen encaja en 8 pasos fijos, de menos a más */
 let st={title:'',paper:'blanco',font:'Courier Prime',sound:'maquina',vol:5/7,ink:'black',view:'machine',started:false,keys:'ivory'};
 let pages=[''];
 /* Preparado para guardar: un documento es un objeto compacto y el almacén admite 5 */
@@ -709,7 +711,7 @@ function m3Resize(){if(!M3.ready)return;const cv=M3.r.domElement,vv=window.visua
  const d=hv/2/Math.tan(M3.cam.fov*Math.PI/360),fb=(dockH+(h-dockH)*(narrow?.42:.5))/h;
  const tgt=new M3.T.Vector3(0,M3.yP+(narrow?(.5-fb)*hv*.92:.45),M3.zP);M3.cam.position.set(0,tgt.y+d*.4,tgt.z+d*.92);M3.cam.lookAt(tgt);M3.cam.updateProjectionMatrix()}
 function m3Paper(v){const {pos,NV,P,pg,sBack}=M3,Wp=W0/100,Hp=(2*GE.T+LINES*GE.LH)/100,col=pg.attributes.color.array;
- for(let j=0;j<=NV;j++){const sv=j/NV*Hp-v,[y,z]=P(sv),sh=sv>sBack?.78+.2*Math.min(1,Math.max(0,(y-.55)/2.2))**.8:1;for(let i=0;i<2;i++){const k=(j*2+i)*3;pos[k]=(i-.5)*Wp;pos[k+1]=y;pos[k+2]=z;col[k]=col[k+1]=col[k+2]=sh}}
+ for(let j=0;j<=NV;j++){const sv=j/NV*Hp-v,[y,z]=P(sv),sh=sv>sBack?(.78+.2*Math.min(1,Math.max(0,(y-.55)/2.2))**.8)*(1-.2*Math.exp(-Math.max(0,y-M3.RR)/.22)):1;/* sombra suave donde la hoja de atrás sale del rodillo */for(let i=0;i<2;i++){const k=(j*2+i)*3;pos[k]=(i-.5)*Wp;pos[k+1]=y;pos[k+2]=z;col[k]=col[k+1]=col[k+2]=sh}}
  pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true;pg.computeVertexNormals();pg.computeBoundingSphere()}
 function paintPage(c,k,K,num){
  const g0=GE,H=2*g0.T+LINES*g0.LH;c.width=W0*K;c.height=H*K;const g=c.getContext('2d'),p=PAPERS.find(x=>x.id===st.paper);
@@ -859,7 +861,7 @@ function updatePlate(){const i=INKS.find(x=>x.id===st.ink)||INKS[0],p=PAPERS.fin
  const sp=$('#plate .spool');sp.style.setProperty('--a',a);sp.style.setProperty('--b',b);
  $('#vInk').textContent=i.n;$('#vFont').textContent=st.font;$('#vPaper').textContent=p.n;$('#plate .dial').style.setProperty('--pb',p.bg);
  const mc=$('#plate .mcap');mc.style.setProperty('--cf',v.css[0]);mc.style.setProperty('--cr',v.css[1]);mc.style.setProperty('--ct',v.t);$('#vKeys').textContent=v.n;
- $('#vSound').textContent=(SOUNDS.find(s=>s.id===st.sound)||SOUNDS[0]).n;$('#plate .knob').style.setProperty('--kr',(st.vol*270-135)+'deg')}
+ $('#vSound').textContent=(SOUNDS.find(s=>s.id===st.sound)||SOUNDS[0]).n;$('#plate .knob').style.setProperty('--kr',(st.vol*270-135)+'deg');{const d=$('#plate .vdial'),n=Math.round(st.vol*(VSTEPS-1));if(d.children.length<2)d.prepend(...Array.from({length:VSTEPS},(_,i)=>{const e=document.createElement('i');e.style.cssText=`--a:${i/(VSTEPS-1)*270-135}deg;--s:${.45+i/(VSTEPS-1)*.55}`;return e}));d.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i<=n))}}
 function renderOpts(){const o=$('#opts'),fk=document.activeElement?.dataset?.k,pr=on=>`aria-pressed="${on}"`;
  const grp=(id,lab,val,inner,cls='')=>`<div class="og ${cls}" data-g="${id}"><h4>${lab}<span>${val}</span></h4><div class="ch">${inner}</div></div>`;
  const ink=INKS.map(i=>{const [a,b]=spoolAB(i.id);return`<button data-k="ink:${i.id}" ${pr(st.ink===i.id)} aria-label="${i.n}" title="${i.n}"><span class="spool" style="--a:${a};--b:${b}"></span></button>`}).join('');
@@ -878,7 +880,6 @@ function openOpts(g){if(document.body.classList.contains('opts'))return;ac();ui(
  const t=$(`#opts [data-g="${g}"] [aria-pressed=true]`)||$('#opts button');setTimeout(()=>t?.focus({preventScroll:true}),30)}
 function closeOpts(){if(!document.body.classList.contains('opts'))return;ui('close');document.body.classList.remove('opts');KB3.oT=0;kbKick();
  if(lastTx?.isConnected&&!COMPACT.matches)lastTx.focus({preventScroll:true})}
-const VSTEPS=8;/* el mando encaja en 8 pasos fijos, de menos a más */
 function setVol(v){v=Math.round(Math.max(0,Math.min(1,v))*(VSTEPS-1))/(VSTEPS-1);if(v===st.vol&&setVol.t)return;st.vol=v;if(S.m)S.m.gain.value=st.vol;const k=$('#opts .knob');
  if(k){k.style.setProperty('--kr',(st.vol*270-135)+'deg');k.setAttribute('aria-valuenow',Math.round(st.vol*100))}updatePlate();
  document.querySelectorAll('.vdial i').forEach((d,i)=>d.classList.toggle('on',i<=Math.round(st.vol*(VSTEPS-1))));setVol.t=performance.now();ui('tick')}
