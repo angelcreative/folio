@@ -12,7 +12,7 @@ function ribbon(THREE, profile, width) {
 export default async function (st, THREE) {
   const { M } = st, F = await fetch('/files/F.json').then(r => r.json());
   const R = 1.05, Y = -1.15, L = 5.2, hero = new THREE.Group();
-  st.tile('#f7f2e6', '#e3d6bb', { z: -1.3, shadow: .2 });
+  st.tile('#f7f2e6', '#e3d6bb', { z: -1.1, shadow: .2 });
 
   // platen: ground rubber with chrome collars, axle and knurled bakelite knobs
   const roll = new THREE.Mesh(new THREE.CylinderGeometry(R, R, L, 128), M.rubber({ color: '#1a1b1c' })); roll.rotation.z = Math.PI / 2; roll.position.y = Y; hero.add(roll);
@@ -30,7 +30,7 @@ export default async function (st, THREE) {
   }
 
   // one sheet: leaning back behind the roller (still to be typed), wrapped under it, rising in front
-  const W = 4.1, r = R + .015, top = Y + 2.75, pts = [[Y + 3.55, -2.05], [Y + 3.1, -1.75]];
+  const W = 4.1, r = R + .015, top = Y + 2.75, pts = [[Y + 3.95, -2.25], [Y + 3.1, -1.75]];
   for (let i = 0; i <= 64; i++) { const t = THREE.MathUtils.degToRad(140 + i * 220 / 64); pts.push([Y + r * Math.sin(t), r * Math.cos(t)]); }
   for (let i = 1; i <= 12; i++) { const y = Y + (top - Y) * i / 12, k = i / 12; pts.push([y, r + .05 * k * k]); } // tiny curl toward the viewer at the top
   const geo = ribbon(THREE, pts, W), len = geo.userData.length, uvAt = y => 1 - (top - y) / len;
@@ -42,8 +42,12 @@ export default async function (st, THREE) {
     // light falloff painted where the paper meets the roller: occlusion the light rig alone won't give
     const yf = h * (1 - uvAt(Y)), yb = h * (1 - uvAt(Y + .4) ) , g1 = x.createLinearGradient(0, yf - .9 * ppu, 0, yf + .4 * ppu);
     g1.addColorStop(0, 'rgba(120,96,60,0)'); g1.addColorStop(1, 'rgba(120,96,60,.22)'); x.fillStyle = g1; x.fillRect(0, yf - .9 * ppu, w, 1.3 * ppu);
-    const backEnd = h * (1 - 2.3 / len), g2 = x.createLinearGradient(0, 0, 0, backEnd);
-    g2.addColorStop(0, 'rgba(120,96,60,.05)'); g2.addColorStop(1, 'rgba(110,86,52,.42)'); x.fillStyle = g2; x.fillRect(0, 0, w, backEnd); void yb;
+    // the part still to be typed, behind the roller: it sits in the front sheet's shade.
+    // (canvas rows run against uv.v, so the start of the sheet — its back top — is the canvas bottom)
+    const vis = 1.62 / len, row = v => h * (1 - v), g2 = x.createLinearGradient(0, row(0), 0, row(vis));
+    g2.addColorStop(0, 'rgba(92,70,40,.30)'); g2.addColorStop(1, 'rgba(70,52,30,.5)'); x.fillStyle = g2; x.fillRect(0, row(3.6 / len), w, h - row(3.6 / len));
+    const g3 = x.createLinearGradient(0, row(vis - .5 / len), 0, row(vis));
+    g3.addColorStop(0, 'rgba(60,44,24,0)'); g3.addColorStop(1, 'rgba(60,44,24,.32)'); x.fillStyle = g3; x.fillRect(0, row(vis), w, row(vis - .5 / len) - row(vis));
     const base = h * (1 - uvAt(Y + .02)), cap = 2.05 * ppu, s = cap / 1187, gw = F.width * s, g = new Path2D(F.d);
     const left = w / 2 - gw / 2 - .18 * ppu;
     x.save(); x.translate(left, base - 1600 * s); x.scale(s, s);
