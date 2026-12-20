@@ -165,12 +165,13 @@ padding:0 var(--page-margin) calc(var(--spacing) + env(safe-area-inset-bottom,0p
 #kbd{display:none;width:100%;flex:1 1 auto;min-height:0;touch-action:manipulation;cursor:text}
 body.machine #deck{height:var(--deck-h);background:var(--background);transition:height var(--duration-enter) var(--ease-system)}
 body.machine.opts #deck{height:var(--deck-h-o)}
+body.machine:not(.opts) #deck{height:auto}body.machine:not(.opts) #kbd{display:none}body.machine:not(.opts) #tstrip{display:flex}
 body.machine #kbd{display:block}
 /* Móvil: tira de tipos. La última tecla, grande y entintada; las anteriores se apagan detrás */
 #tstrip{display:none;align-items:flex-end;justify-content:center;gap:10px;height:6.4rem;width:100%;flex:none;padding-bottom:14px;box-sizing:border-box;perspective:500px;pointer-events:none}
 .tk{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
- background:radial-gradient(circle at 36% 30%,#57524f,#262321 55%,#141312);box-shadow:0 0 0 2px #dcd7cd,0 0 0 3px #8c8573,0 5px 0 #1b1918;
- color:#F3EFE6;font:700 18px/1 var(--kfont,monospace);transition:opacity var(--duration-enter) var(--ease-system)}
+ background:var(--kf,radial-gradient(circle at 36% 30%,#57524f,#262321 55%,#141312));box-shadow:var(--kr,0 0 0 2px #dcd7cd,0 0 0 3px #8c8573),0 5px 0 rgba(27,25,24,.45);
+ color:var(--kt,#F3EFE6);font:700 18px/1 var(--kfont,monospace);transition:opacity var(--duration-enter) var(--ease-system)}
 .tk.now{width:58px;height:58px;font-size:26px;color:#FFF4EE;transform:rotateX(24deg) translateY(4px);
  background:radial-gradient(circle at 40% 35%,var(--ink-now,#1c1a19),#1a1110 120%);
  box-shadow:0 0 0 3px #dcd7cd,0 0 0 5px #8c8573,0 2px 0 #0d0c0b,0 0 24px color-mix(in srgb,var(--ink-now,#1c1a19) 60%,transparent)}
@@ -700,7 +701,7 @@ function m3Resize(){if(!M3.ready)return;const cv=M3.r.domElement,vv=window.visua
  /* Escritorio: el rodillo termina donde empieza el teclado. Móvil: con el teclado del sistema abierto, el lienzo ocupa solo lo visible */
  {const top=cv.getBoundingClientRect().top;if(!comp)cv.style.height=Math.max(120,$('#deck').getBoundingClientRect().top-top)+'px';else if(vv)cv.style.height=Math.max(120,vv.height+vv.offsetTop-top)+'px'}
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;M3.r.setSize(w,h,false);const a=w/h;M3.cam.aspect=a;
- const narrow=w<600,cr=cv.getBoundingClientRect(),dk=$('#deck').getBoundingClientRect(),dockH=comp?Math.max(0,Math.min(h,cr.bottom-dk.top+8)):0;
+ const narrow=true,cr=cv.getBoundingClientRect(),dk=$('#deck').getBoundingClientRect(),dockH=comp?Math.max(0,Math.min(h,cr.bottom-dk.top+8)):0;
  /* En pantallas estrechas se encuadra por el ancho de la hoja; en grandes, el rodillo entero */
  let hv=narrow?(W0/100+.7)/a:Math.max((W0/100+2.2)/a,3.3);if(narrow)hv=Math.max(hv,2.4);
  const d=hv/2/Math.tan(M3.cam.fov*Math.PI/360),fb=(dockH+(h-dockH)*(narrow?.42:.5))/h;
@@ -824,7 +825,7 @@ function kbPaint(k,lit){const v=KEYSETS[st.keys]||KEYSETS.ivory,ic=inkC(),lc=c=>
  g.fillStyle=gr;g.fillRect(0,0,s,s);g.fillStyle=lit?'#FFF4EE':v.t;g.font=`${Math.round(s*.44)}px "${st.font}",monospace`;g.textAlign='center';g.textBaseline='middle';
  g.fillText(k.lab,s/2,s/2+s*.03);k.tex.needsUpdate=true}
 function kbPaintAll(){if(!KB3.ready)return;KB3.keys.forEach(k=>kbPaint(k,k.t0>0));kbKick()}
-function kbPress(code,ch){if(COMPACT.matches){stripPress(ch);return}if(!KB3.on)return;const k=KB3.byCode[code]||KB3.byLab[(ch||'').toUpperCase()];if(!k)return;k.t0=performance.now();kbPaint(k,true);kbKick()}
+function kbPress(code,ch){stripPress(ch);if(COMPACT.matches||!KB3.on)return;const k=KB3.byCode[code]||KB3.byLab[(ch||'').toUpperCase()];if(!k)return;k.t0=performance.now();kbPaint(k,true);kbKick()}
 function kbKick(){if(KB3.ready&&KB3.on&&!KB3.raf)KB3.raf=requestAnimationFrame(kbFrame)}
 function kbFrame(now){KB3.raf=0;if(!KB3.on)return;const dt=Math.min(.1,(now-(KB3.lt||now))/1000);KB3.lt=now;let busy=false;
  const o0=KB3.o;KB3.o+=(KB3.oT-KB3.o)*(1-Math.exp(-dt*6));if(Math.abs(KB3.oT-KB3.o)<.003)KB3.o=KB3.oT;else busy=true;if(o0!==KB3.o)kbFit();
@@ -844,7 +845,7 @@ function stripPaint(fresh){const el=$('#tstrip');if(!el)return;const v=KEYSETS[s
   if(age>0)k.style.opacity=String([.85,.7,.5,.35,.2][age-1]??.2);return k}))}
 function stripPress(ch){const c=(ch||'').toUpperCase();if(!c.trim()||c.length>1)return;const same=TS.chars[TS.chars.length-1]===c&&TS.t&&performance.now()-TS.t<260;
  TS.t=performance.now();if(!same){TS.chars.push(c);if(TS.chars.length>6)TS.chars.shift()}stripPaint(same?'hit':'in')}
-function kbShow(){if(COMPACT.matches){KB3.on=false;stripPaint();return}if(!initKbd()){KB3.on=false;return}KB3.on=true;requestAnimationFrame(()=>{kbFit();kbKick()})}
+function kbShow(){stripPaint();if(COMPACT.matches){KB3.on=false;return}if(!initKbd()){KB3.on=false;return}KB3.on=true;requestAnimationFrame(()=>{kbFit();kbKick()})}
 function kbHide(){KB3.on=false}
 function setKeys(id){st.keys=id;kbPaintAll();stripPaint();updatePlate()}
 
