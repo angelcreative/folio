@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF8F1"/><stop offset="1" stop-color="#E6DDCB"/></linearGradient>
+ <radialGradient id="bgl" cx=".3" cy=".18" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFEFA"/><stop offset=".75" stop-color="#F5F0E4"/><stop offset="1" stop-color="#DDD5C4"/></linearGradient>
+ <linearGradient id="paperEdge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".06"/><stop offset=".08" stop-color="#000" stop-opacity="0"/><stop offset=".92" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>
+ <linearGradient id="rub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57514d"/><stop offset=".18" stop-color="#2b2826"/><stop offset=".55" stop-color="#151312"/><stop offset=".86" stop-color="#0c0b0a"/><stop offset="1" stop-color="#2e2a28"/></linearGradient>
+ <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf7"/><stop offset=".3" stop-color="#d9d5cd"/><stop offset=".55" stop-color="#8f897f"/><stop offset=".75" stop-color="#e9e5de"/><stop offset="1" stop-color="#7b766d"/></linearGradient>
+ <linearGradient id="bak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5550"/><stop offset=".22" stop-color="#2a2725"/><stop offset=".6" stop-color="#121110"/><stop offset="1" stop-color="#2b2826"/></linearGradient>
+ <pattern id="knurl" width="10" height="200" patternUnits="userSpaceOnUse"><rect width="4" height="200" fill="#fff" opacity=".07"/></pattern>
+ <filter id="soft" x="-50%" y="-300%" width="200%" height="700%"><feGaussianBlur stdDeviation="26"/></filter>
+ <filter id="soft2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+ <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<rect width="1024" height="1024" fill="url(#bgl)"/>
+<!-- sombra ambiental del conjunto -->
+<ellipse cx="512" cy="772" rx="400" ry="46" fill="#4a3f30" opacity=".32" filter="url(#soft)"/>
+<!-- hoja -->
+<rect x="300" y="178" width="424" height="480" rx="10" fill="#5a4c38" opacity=".22" filter="url(#soft2)" transform="translate(0,14)"/>
+<rect x="300" y="168" width="424" height="480" rx="10" fill="url(#paper)"/>
+<rect x="300" y="168" width="424" height="480" rx="10" fill="url(#paperEdge)"/>
+<rect x="352" y="258" width="262" height="16" rx="8" fill="#2E2A27" opacity=".86"/>
+<rect x="352" y="312" width="318" height="16" rx="8" fill="#2E2A27" opacity=".86"/>
+<rect x="352" y="366" width="156" height="16" rx="8" fill="#A8261D"/>
+<rect x="522" y="358" width="8" height="32" rx="2" fill="#A8261D" opacity=".9"/>
+<!-- rodillo -->
+<rect x="214" y="560" width="596" height="196" rx="16" fill="url(#rub)"/>
+<rect x="228" y="580" width="568" height="20" rx="10" fill="#fff" opacity=".15" filter="url(#blur3)"/><rect x="228" y="728" width="568" height="10" rx="5" fill="#fff" opacity=".06" filter="url(#blur3)"/>
+<rect x="214" y="560" width="596" height="196" fill="none"/>
+<!-- aros cromados -->
+<rect x="196" y="566" width="30" height="184" rx="10" fill="url(#chrome)"/>
+<rect x="798" y="566" width="30" height="184" rx="10" fill="url(#chrome)"/>
+<!-- ejes -->
+<rect x="168" y="640" width="32" height="36" rx="6" fill="url(#chrome)"/>
+<rect x="824" y="640" width="32" height="36" rx="6" fill="url(#chrome)"/>
+<!-- pomos de baquelita -->
+<g>
+ <rect x="96" y="574" width="82" height="168" rx="20" fill="url(#bak)"/>
+ <rect x="96" y="574" width="82" height="168" rx="20" fill="url(#knurl)"/>
+ <rect x="110" y="586" width="54" height="16" rx="8" fill="#fff" opacity=".2" filter="url(#blur3)"/>
+</g>
+<g>
+ <rect x="846" y="574" width="82" height="168" rx="20" fill="url(#bak)"/>
+ <rect x="846" y="574" width="82" height="168" rx="20" fill="url(#knurl)"/>
+ <rect x="860" y="586" width="54" height="16" rx="8" fill="#fff" opacity=".2" filter="url(#blur3)"/>
+</g>
+</svg>
