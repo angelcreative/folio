@@ -702,9 +702,9 @@ function m3Resize(){if(!M3.ready)return;const cv=M3.r.domElement,vv=window.visua
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;M3.r.setSize(w,h,false);const a=w/h;M3.cam.aspect=a;
  const narrow=w<600,cr=cv.getBoundingClientRect(),dk=$('#deck').getBoundingClientRect(),dockH=comp?Math.max(0,Math.min(h,cr.bottom-dk.top+8)):0;
  /* En pantallas estrechas se encuadra por el ancho de la hoja; en grandes, el rodillo entero */
- let hv=narrow?(W0/100+.7)/a:Math.max(10.6/a,5.4);if(narrow)hv=Math.max(hv,2.4);
+ let hv=narrow?(W0/100+.7)/a:Math.max((W0/100+2.2)/a,3.3);if(narrow)hv=Math.max(hv,2.4);
  const d=hv/2/Math.tan(M3.cam.fov*Math.PI/360),fb=(dockH+(h-dockH)*(narrow?.42:.5))/h;
- const tgt=new M3.T.Vector3(0,M3.yP+(narrow?(.5-fb)*hv*.92:.75),M3.zP);M3.cam.position.set(0,tgt.y+d*.4,tgt.z+d*.92);M3.cam.lookAt(tgt);M3.cam.updateProjectionMatrix()}
+ const tgt=new M3.T.Vector3(0,M3.yP+(narrow?(.5-fb)*hv*.92:.45),M3.zP);M3.cam.position.set(0,tgt.y+d*.4,tgt.z+d*.92);M3.cam.lookAt(tgt);M3.cam.updateProjectionMatrix()}
 function m3Paper(v){const {pos,NV,P,pg,sBack}=M3,Wp=W0/100,Hp=(2*GE.T+LINES*GE.LH)/100,col=pg.attributes.color.array;
  for(let j=0;j<=NV;j++){const sv=j/NV*Hp-v,[y,z]=P(sv),sh=sv>sBack?.78+.2*Math.min(1,Math.max(0,(y-.55)/2.2))**.8:1;for(let i=0;i<2;i++){const k=(j*2+i)*3;pos[k]=(i-.5)*Wp;pos[k+1]=y;pos[k+2]=z;col[k]=col[k+1]=col[k+2]=sh}}
  pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true;pg.computeVertexNormals();pg.computeBoundingSphere()}
@@ -726,7 +726,7 @@ function m3Sync(){
  const t=ss[k]?.firstChild,c=t&&document.activeElement===t?t.selectionStart:(pages[k]||'').length,ls=M3.lines||[{s:0,e:0}];
  let L=0;for(let i=0;i<ls.length;i++)if(ls[i].s<=c)L=i;
  mc.font=`${GE.FS}px "${st.font}"`;const x=mc.measureText((pages[k]||'').slice(ls[L].s,c)).width;
- M3.tv=(GE.T+L*GE.LH+GE.LH/2)/100;const cx=(GE.M+x)/100-W0/200,nar=M3.r.domElement.clientWidth<600;M3.tx=nar?0:-cx;M3.tcx=nar?cx:0;
+ M3.tv=(GE.T+L*GE.LH+GE.LH/2)/100;const cx=(GE.M+x)/100-W0/200;M3.tx=0;M3.tcx=cx;
  M3.caret.material.color.set(inkC()).convertSRGBToLinear();M3.typed=performance.now();
 }
 function m3Strike(p){if(!M3.on)return;M3.strikeT=performance.now();M3.strikeX=((p?.c??6)-6)*.22}
