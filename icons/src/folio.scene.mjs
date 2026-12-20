@@ -35,7 +35,7 @@ export default async function (st, THREE) {
   for (let i = 1; i <= 12; i++) { const y = Y + (top - Y) * i / 12, k = i / 12; pts.push([y, r + .05 * k * k]); } // tiny curl toward the viewer at the top
   const geo = ribbon(THREE, pts, W), len = geo.userData.length, uvAt = y => 1 - (top - y) / len;
 
-  // ink: the real glyph, with a soft bleed and uneven pressure, the way a typebar leaves it
+  // ink: the real Courier Prime glyph, flat
   const ppu = 1024 / W, ch = Math.round(ppu * len);
   const map = st.canvasTexture((x, w, h) => {
     x.fillStyle = '#f9f3e6'; x.fillRect(0, 0, w, h);
@@ -44,16 +44,13 @@ export default async function (st, THREE) {
     g1.addColorStop(0, 'rgba(120,96,60,0)'); g1.addColorStop(1, 'rgba(120,96,60,.22)'); x.fillStyle = g1; x.fillRect(0, yf - .9 * ppu, w, 1.3 * ppu);
     // the part still to be typed, behind the roller: it sits in the front sheet's shade.
     // (canvas rows run against uv.v, so the start of the sheet — its back top — is the canvas bottom)
-    const vis = 1.62 / len, row = v => h * (1 - v), g2 = x.createLinearGradient(0, row(0), 0, row(vis));
-    g2.addColorStop(0, 'rgba(92,70,40,.30)'); g2.addColorStop(1, 'rgba(70,52,30,.5)'); x.fillStyle = g2; x.fillRect(0, row(3.6 / len), w, h - row(3.6 / len));
-    const g3 = x.createLinearGradient(0, row(vis - .5 / len), 0, row(vis));
-    g3.addColorStop(0, 'rgba(60,44,24,0)'); g3.addColorStop(1, 'rgba(60,44,24,.32)'); x.fillStyle = g3; x.fillRect(0, row(vis), w, row(vis - .5 / len) - row(vis));
+    // the part still to be typed, behind the roller: one even, slightly deeper paper tone so it
+    // separates from the ground — no dark band where it meets the front sheet
+    const row = v => h * (1 - v); x.fillStyle = 'rgba(150,120,80,.16)'; x.fillRect(0, row(3.6 / len), w, h - row(3.6 / len));
     const base = h * (1 - uvAt(Y + .02)), cap = 2.05 * ppu, s = cap / 1187, gw = F.width * s, g = new Path2D(F.d);
     const left = w / 2 - gw / 2 - .18 * ppu;
     x.save(); x.translate(left, base - 1600 * s); x.scale(s, s);
-    x.shadowColor = 'rgba(30,26,24,.55)'; x.shadowBlur = 6 / s * .5; x.fillStyle = '#25211f'; x.fill(g);
-    x.shadowBlur = 0; x.globalCompositeOperation = 'source-atop';
-    for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(247,241,227,${Math.random() * .07})`; x.beginPath(); x.arc(Math.random() * F.width, 413 + Math.random() * 1187, 6 + Math.random() * 18, 0, 7); x.fill(); }
+    x.fillStyle = '#25211f'; x.fill(g);   // flat ink: no texture, no bleed
     x.restore();
     x.fillStyle = '#a8261d'; x.fillRect(left + gw + .32 * ppu, base - .62 * ppu, .11 * ppu, .62 * ppu);
   }, 1024, ch);
