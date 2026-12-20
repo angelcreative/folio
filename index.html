@@ -703,7 +703,8 @@ function m3Resize(){if(!M3.ready)return;const cv=M3.r.domElement,vv=window.visua
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;M3.r.setSize(w,h,false);const a=w/h;M3.cam.aspect=a;
  const narrow=true,cr=cv.getBoundingClientRect(),dk=$('#deck').getBoundingClientRect(),dockH=comp?Math.max(0,Math.min(h,cr.bottom-dk.top+8)):0;
  /* En pantallas estrechas se encuadra por el ancho de la hoja; en grandes, el rodillo entero */
- let hv=narrow?(W0/100+.7)/a:Math.max((W0/100+2.2)/a,3.3);if(narrow)hv=Math.max(hv,2.4);
+ /* Móvil: la hoja de borde a borde. Escritorio: el rodillo entero con sus pomos, lo más grande que quepa */
+ let hv=Math.max(w<600?(W0/100+.7)/a:11.7/a,2.4);
  const d=hv/2/Math.tan(M3.cam.fov*Math.PI/360),fb=(dockH+(h-dockH)*(narrow?.42:.5))/h;
  const tgt=new M3.T.Vector3(0,M3.yP+(narrow?(.5-fb)*hv*.92:.45),M3.zP);M3.cam.position.set(0,tgt.y+d*.4,tgt.z+d*.92);M3.cam.lookAt(tgt);M3.cam.updateProjectionMatrix()}
 function m3Paper(v){const {pos,NV,P,pg,sBack}=M3,Wp=W0/100,Hp=(2*GE.T+LINES*GE.LH)/100,col=pg.attributes.color.array;
@@ -714,7 +715,7 @@ function paintPage(c,k,K,num){
  g.fillStyle=p.bg;g.fillRect(0,0,c.width,c.height);const pat=g.createPattern(tile(p.id).c,'repeat');pat.setTransform?.(new DOMMatrix().scale(K));g.fillStyle=pat;g.fillRect(0,0,c.width,c.height);
  const text=pages[k]||'',ls=lineLayout(text),off=offsetOf(k),ik=inkS.slice(off,off+text.length);g.font=`${g0.FS*K}px "${st.font}"`;g.textBaseline='middle';const ic=i=>(INKS[+ik[i]]||INKS[0]).c;
  ls.forEach((l,i)=>{let x=g0.M*K;const y=(g0.T+i*g0.LH+g0.LH/2)*K,str=text.slice(l.s,l.e)+(l.h?'-':'');
-  for(let j=0;j<str.length;j++){const R=rnd(l.s*131+j*17+k*7919+1);g.fillStyle=ic(Math.min(l.s+j,l.e-1));g.globalAlpha=.82+R()*.18;g.fillText(str[j],x,y+(R()-.5)*.8);x+=g.measureText(str[j]).width}});
+  for(let j=0;j<str.length;j++){const R=rnd(l.s*131+j*17+k*7919+1);g.fillStyle=ic(Math.min(l.s+j,l.e-1));g.globalAlpha=.82+R()*.18;let dy=(R()-.5)*.8;/* a veces un tipo cae algo alto o bajo, como en una máquina gastada */if(R()<.08)dy=(R()<.5?-1:1)*(.55+R()*.45)*K;g.fillText(str[j],x,y+dy);x+=g.measureText(str[j]).width}});
  if(num){g.fillStyle=INKS[0].c;g.globalAlpha=.45;g.font=`${12*K}px "${st.font}"`;g.textAlign='center';g.fillText(`— ${k+1} —`,c.width/2,(H-g0.M*.5)*K);g.textAlign='start'}
  g.globalAlpha=1;return ls}
 function m3Draw(k){M3.lines=paintPage(M3.pc,k,Math.min(3,M3.r.capabilities.maxTextureSize/1000|0),false);M3.tex.needsUpdate=true}
