@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Folio</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=3d2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3d2">
@@ -164,6 +164,8 @@ body.machine #desk{position:fixed;inset:0;opacity:0;pointer-events:none;overflow
 #deck{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-sticky);display:flex;flex-direction:column;align-items:center;gap:var(--spacing);
 padding:0 var(--page-margin) calc(var(--spacing) + env(safe-area-inset-bottom,0px));pointer-events:none}
 #deck>*{pointer-events:auto}
+button{touch-action:manipulation}
+#opts{overscroll-behavior:contain}
 #kbd{display:none;width:100%;flex:1 1 auto;min-height:0;touch-action:manipulation;cursor:text}
 body.machine #deck{height:var(--deck-h);background:var(--background);transition:height var(--duration-enter) var(--ease-system)}
 body.machine.opts #deck{height:var(--deck-h-o)}
@@ -229,6 +231,7 @@ body.opts #opts{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content
 @media(max-width:39.99rem){
  .brand>span,.brand .bc{display:none}.brand .bico{width:2.25rem;height:2.25rem;margin:0}
  #deck{padding:0 .5rem calc(.5rem + env(safe-area-inset-bottom,0px));transition:transform var(--duration-hover) var(--ease-system)}
+ body.opts #deck{transform:none!important;transition:none}
  #plate{width:100%;justify-content:space-between;gap:.1rem;padding:.4rem .4rem;border-radius:22px}
  .pc{padding:.3rem}.mcap{width:26px;height:26px;font-size:11px}
  body.machine #kbd{display:none}body.machine #tstrip{display:flex}
@@ -746,7 +749,8 @@ function m3Frame(now){
  const dt=now-M3.strikeT,D=HOVER*.8;let ph=0;if(M3.strikeT>0&&dt<D)ph=dt<D*.4?dt/(D*.4):1-(dt-D*.4)/(D*.6);
 M3.carriage.position.z=-ph*.012;
  M3.caret.visible=(now-M3.typed<700)||Math.floor(now/530)%2===0;
- M3.r.render(M3.sc,M3.cam);
+ /* Móvil: con las opciones a pantalla completa el rodillo no se ve; no se dibuja para no cargar el teléfono */
+ if(!(COMPACT.matches&&document.body.classList.contains('opts')))M3.r.render(M3.sc,M3.cam);
 }
 function setView(v,feed){
  setTimeout(caretPos,60);
@@ -857,7 +861,7 @@ function kbHide(){KB3.on=false}
 function setKeys(id){st.keys=id;kbPaintAll();stripPaint();updatePlate()}
 
 /* ——— Placa de esmalte y opciones ——— */
-function placeDeck(){const d=$('#deck'),vv=window.visualViewport;if(!COMPACT.matches||!vv){d.style.transform='';return}
+function placeDeck(){const d=$('#deck'),vv=window.visualViewport;if(!COMPACT.matches||!vv||document.body.classList.contains('opts')){d.style.transform='';return}
  const off=Math.max(0,innerHeight-(vv.height+vv.offsetTop));d.style.transform=off>1?`translateY(${-off}px)`:''}
 const spoolAB=id=>{const i=INKS.find(x=>x.id===id)||INKS[0];return[i.c,id==='black'?INKS[1].c:id==='red'?INKS[0].c:i.c]};
 function updatePlate(){const i=INKS.find(x=>x.id===st.ink)||INKS[0],p=PAPERS.find(x=>x.id===st.paper),v=KEYSETS[st.keys]||KEYSETS.ivory,[a,b]=spoolAB(st.ink);
@@ -878,6 +882,11 @@ function renderOpts(){const o=$('#opts'),fk=document.activeElement?.dataset?.k,p
   grp('sound','Sound',(SOUNDS.find(s=>s.id===st.sound)||SOUNDS[0]).n,snd)+`<button class="ck" id="done"><span class="t">Done</span></button>`;
  o.querySelectorAll('.sw').forEach(e=>paperVars(e,e.dataset.p));
  if(fk)[...o.querySelectorAll('[data-k]')].find(b=>b.dataset.k===fk)?.focus({preventScroll:true})}
+/* Al elegir algo solo se actualiza lo que cambia: rehacer el panel entero parpadeaba en el móvil */
+function syncOpts(){const o=$('#opts');if(!o.firstChild)return;const cur={ink:st.ink,font:st.font,paper:st.paper,keys:st.keys,sound:st.sound};
+ o.querySelectorAll('[data-k]').forEach(b=>{const i=b.dataset.k.indexOf(':');b.setAttribute('aria-pressed',String(cur[b.dataset.k.slice(0,i)]===b.dataset.k.slice(i+1)))});
+ const lab={ink:(INKS.find(x=>x.id===st.ink)||INKS[0]).n,font:st.font,paper:PAPERS.find(x=>x.id===st.paper).n,keys:(KEYSETS[st.keys]||KEYSETS.ivory).n,sound:(SOUNDS.find(x=>x.id===st.sound)||SOUNDS[0]).n};
+ for(const g in lab){const e=o.querySelector(`[data-g="${g}"] h4 span`);if(e)e.textContent=lab[g]}}
 function openOpts(g){if(document.body.classList.contains('opts'))return;ac();ui('open');closePop();renderOpts();document.body.classList.add('opts');KB3.oT=1;kbKick();
  if(COMPACT.matches)document.activeElement?.blur?.();
  const t=$(`#opts [data-g="${g}"] [aria-pressed=true]`)||$('#opts button');setTimeout(()=>t?.focus({preventScroll:true}),30)}
@@ -894,7 +903,7 @@ $('#opts').addEventListener('click',e=>{if(e.target.closest('#done')){closeOpts(
  if(kind==='paper'){if(st.paper!==v)setPaper(v);else ui('select')}
  if(kind==='keys'){ui('select');setKeys(v)}
  if(kind==='sound'){st.sound=v;ui('select')}
- renderOpts();updatePlate()});
+ syncOpts();updatePlate()});
 $('#opts').addEventListener('pointerdown',e=>{const k=e.target.closest('.knob');if(!k)return;e.preventDefault();ac();k.setPointerCapture(e.pointerId);
  const y0=e.clientY,v0=st.vol,mv=ev=>setVol(v0+(y0-ev.clientY)/140),up=()=>{k.removeEventListener('pointermove',mv);k.removeEventListener('pointerup',up);k.removeEventListener('pointercancel',up)};
  k.addEventListener('pointermove',mv);k.addEventListener('pointerup',up);k.addEventListener('pointercancel',up)});
@@ -952,9 +961,9 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.row,.mini
 
 function labels(){}
 function setPaper(id){M3.dirty=1;m3Sched();
- const gs=RM.matches?[]:ghosts();st.paper=id;labels();sheetsOf().forEach(s=>paperVars(s,id));play('pull');
- fly(gs,[{transform:'none'},{transform:'translate(-18px,-14px) rotate(-1.6deg)',offset:.22},{transform:'translate(-120vw,60px) rotate(-14deg)'}],{d:ENTER*3.5});
- sheetsOf().forEach((s,i)=>s.animate([{transform:'scale(.975)',opacity:.6},{transform:'none',opacity:1}],{duration:ENTER*3,delay:HOVER+i*HOVER/2,easing:EASE,fill:'backwards'}));
+ const still=RM.matches||view==='machine',gs=still?[]:ghosts();st.paper=id;labels();sheetsOf().forEach(s=>paperVars(s,id));play('pull');
+ if(!still){fly(gs,[{transform:'none'},{transform:'translate(-18px,-14px) rotate(-1.6deg)',offset:.22},{transform:'translate(-120vw,60px) rotate(-14deg)'}],{d:ENTER*3.5});
+ sheetsOf().forEach((s,i)=>s.animate([{transform:'scale(.975)',opacity:.6},{transform:'none',opacity:1}],{duration:ENTER*3,delay:HOVER+i*HOVER/2,easing:EASE,fill:'backwards'}))}
 }
 function setFont(f){st.font=f;const ts=sheetsOf().map(s=>s.firstChild);ts.forEach(t=>t.classList.add('fade'));
  document.fonts.load(`16px "${f}"`).catch(()=>{}).finally(()=>setTimeout(()=>{root.style.setProperty('--font',`"${f}"`);requestAnimationFrame(()=>{repaginateAll();sheetsOf().forEach(s=>s.firstChild.classList.remove('fade'));caretPos();M3.dirty=1;m3Sched();kbPaintAll();stripPaint();updatePlate()})},ENTER))}
