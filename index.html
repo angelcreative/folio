@@ -120,9 +120,11 @@ min-height:4rem;padding:env(safe-area-inset-top,0px) var(--page-margin) 0;backgr
 .brand{justify-self:start;display:inline-flex;align-items:baseline;font:500 var(--text-lead)/1 var(--font-heading);color:var(--foreground)}
 .brand>span{display:inline-block;animation:strikeIn var(--duration-exit) var(--ease-system) both;animation-delay:calc(var(--i)*var(--duration-hover)*1.1 + var(--duration-enter))}
 .brand .bc{display:inline-block;width:.08em;height:.8em;margin-left:.06em;background:var(--ink-now,var(--primary-ink));animation:bcur calc(var(--duration-hover)*24) steps(1) both;animation-delay:var(--duration-enter)}
+.brand .bico{align-self:center;width:2rem;height:2rem;margin-right:.55rem;border-radius:22.4%;box-shadow:0 1px 2px rgba(60,44,28,.22),0 3px 8px rgba(60,44,28,.14);animation:icoIn var(--duration-enter) var(--ease-system) both}
+@keyframes icoIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 @keyframes strikeIn{0%{opacity:0;transform:translateY(-.12em)}60%{opacity:1;transform:translateY(.02em)}100%{opacity:1;transform:none}}
 @keyframes bcur{0%{opacity:1}12%{opacity:0}20%{opacity:1}32%{opacity:0}40%{opacity:1}52%{opacity:0}60%{opacity:1}72%,100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.brand>span,.brand .bc{animation:none}.brand .bc{display:none}}
+@media(prefers-reduced-motion:reduce){.brand>span,.brand .bc,.brand .bico{animation:none}.brand .bc{display:none}}
 .field{display:flex;flex-direction:column;align-items:stretch;max-width:24rem;width:100%;justify-self:center}
 #title{height:var(--spacing-control);padding:0;border:0;border-bottom:1px solid var(--input);background:var(--background);color:var(--foreground);
 font:400 var(--text-small)/var(--leading-small) var(--font-sans);outline-offset:var(--focus-offset);border-radius:0}
@@ -225,6 +227,7 @@ body.opts #opts{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content
 @media(max-width:69.99rem){.pc i{display:none}}
 @media(max-width:54rem){.pc b,.ck .t,.psep{display:none}.ck{width:40px;padding:0}#plate{gap:.5rem}}
 @media(max-width:39.99rem){
+ .brand>span,.brand .bc{display:none}.brand .bico{width:2.25rem;height:2.25rem;margin:0}
  #deck{padding:0 .5rem calc(.5rem + env(safe-area-inset-bottom,0px));transition:transform var(--duration-hover) var(--ease-system)}
  #plate{width:100%;justify-content:space-between;gap:.1rem;padding:.4rem .4rem;border-radius:22px}
  .pc{padding:.3rem}.mcap{width:26px;height:26px;font-size:11px}
@@ -307,7 +310,7 @@ opacity:0;transform:translateY(var(--spacing));transition:opacity var(--duration
 
 <div id="app">
   <header id="top">
-    <span class="brand" translate="no" aria-label="Folio"><span style="--i:0">F</span><span style="--i:1">o</span><span style="--i:2">l</span><span style="--i:3">i</span><span style="--i:4">o</span><i class="bc" aria-hidden="true"></i></span>
+    <span class="brand" translate="no" aria-label="Folio"><img class="bico" src="icons/icon-192.png?v=3d2" width="32" height="32" alt=""><span style="--i:0">F</span><span style="--i:1">o</span><span style="--i:2">l</span><span style="--i:3">i</span><span style="--i:4">o</span><i class="bc" aria-hidden="true"></i></span>
     <label class="field"><span class="lbl">Document title</span><input id="title" placeholder="Untitled" autocomplete="off" spellcheck="false"></label>
     <span class="lbl" id="stats" data-numeric></span>
   </header>
