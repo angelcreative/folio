@@ -12,7 +12,7 @@ function ribbon(THREE, profile, width) {
 export default async function (st, THREE) {
   const { M } = st, F = await fetch('/files/F.json').then(r => r.json());
   const R = 1.05, Y = -1.15, L = 5.2, hero = new THREE.Group();
-  st.tile('#f7f2e6', '#e3d6bb', { z: -1.1, shadow: .2 });
+  st.tile('#f7f2e6', '#e3d6bb', { z: -2.45, shadow: .3 });   // behind the back sheet, so it casts too
 
   // platen: ground rubber with chrome collars, axle and knurled bakelite knobs
   const roll = new THREE.Mesh(new THREE.CylinderGeometry(R, R, L, 128), M.rubber({ color: '#1a1b1c' })); roll.rotation.z = Math.PI / 2; roll.position.y = Y; hero.add(roll);
@@ -39,14 +39,11 @@ export default async function (st, THREE) {
   const ppu = 1024 / W, ch = Math.round(ppu * len);
   const map = st.canvasTexture((x, w, h) => {
     x.fillStyle = '#f9f3e6'; x.fillRect(0, 0, w, h);
-    // light falloff painted where the paper meets the roller: occlusion the light rig alone won't give
-    const yf = h * (1 - uvAt(Y)), yb = h * (1 - uvAt(Y + .4) ) , g1 = x.createLinearGradient(0, yf - .9 * ppu, 0, yf + .4 * ppu);
-    g1.addColorStop(0, 'rgba(120,96,60,0)'); g1.addColorStop(1, 'rgba(120,96,60,.22)'); x.fillStyle = g1; x.fillRect(0, yf - .9 * ppu, w, 1.3 * ppu);
     // the part still to be typed, behind the roller: it sits in the front sheet's shade.
     // (canvas rows run against uv.v, so the start of the sheet — its back top — is the canvas bottom)
     // the part still to be typed, behind the roller: one even, slightly deeper paper tone so it
     // separates from the ground — no dark band where it meets the front sheet
-    const row = v => h * (1 - v); x.fillStyle = 'rgba(96,70,40,.62)'; x.fillRect(0, row(3.6 / len), w, h - row(3.6 / len));
+    const row = v => h * (1 - v); x.fillStyle = 'rgba(104,78,46,.48)'; x.fillRect(0, row(3.6 / len), w, h - row(3.6 / len));
     const base = h * (1 - uvAt(Y + .02)), cap = 2.05 * ppu, s = cap / 1187, gw = F.width * s, g = new Path2D(F.d);
     const left = w / 2 - gw / 2 - .18 * ppu;
     x.save(); x.translate(left, base - 1600 * s); x.scale(s, s);
@@ -58,5 +55,6 @@ export default async function (st, THREE) {
 
   st.add(hero);
   st.rig({ key: 3.0, fill: .5, rim: .7, env: .42, extent: 7, shadowSoft: 16 });
+  st.key.position.set(-2.6, 5.2, 10);   // more frontal key: shadows fall short and down onto the far ground
   st.frame(hero, { yaw: 0, pitch: 9, fill: .9, fov: 26 });
 }
